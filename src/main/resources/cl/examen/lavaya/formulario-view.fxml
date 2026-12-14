@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.examen.lavaya.controller.FormularioController"
+      spacing="12" prefWidth="520" styleClass="contenedor">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Encargo" styleClass="titulo"/>
+
+    <VBox spacing="8" styleClass="tarjeta">
+        <Label text="Datos del encargo" styleClass="subtitulo"/>
+        <ComboBox fx:id="cmbTipo" promptText="Tipo de encargo" maxWidth="Infinity"/>
+        <HBox spacing="10">
+            <TextField fx:id="txtCodigo" promptText="Código (ENC-0001)"/>
+            <ComboBox fx:id="cmbEstado" promptText="Estado"/>
+        </HBox>
+        <TextField fx:id="txtDescripcion" promptText="Descripción"/>
+    </VBox>
+
+    <VBox spacing="8" styleClass="tarjeta">
+        <Label text="Cliente" styleClass="subtitulo"/>
+        <ComboBox fx:id="cmbCliente" promptText="Seleccionar cliente registrado" maxWidth="Infinity"/>
+        <CheckBox fx:id="chkClienteNuevo" text="Registrar cliente nuevo"/>
+        <HBox spacing="10">
+            <TextField fx:id="txtRut" promptText="RUT (12345678-9)"/>
+            <TextField fx:id="txtNombre" promptText="Nombre completo"/>
+            <TextField fx:id="txtTelefono" promptText="Teléfono (9 dígitos)"/>
+        </HBox>
+    </VBox>
+
+    <HBox spacing="12">
+        <VBox spacing="8" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+            <Label text="Datos de ropa" styleClass="subtitulo"/>
+            <TextField fx:id="txtPeso" promptText="Peso (1 a 20 kg)"/>
+            <CheckBox fx:id="chkPlanchado" text="Con planchado"/>
+        </VBox>
+        <VBox spacing="8" styleClass="tarjeta" HBox.hgrow="ALWAYS">
+            <Label text="Datos de calzado" styleClass="subtitulo"/>
+            <ComboBox fx:id="cmbMaterial" promptText="Material" maxWidth="Infinity"/>
+            <TextField fx:id="txtPares" promptText="Pares (1 a 5)"/>
+        </VBox>
+    </HBox>
+
+    <Label fx:id="lblError" wrapText="true" styleClass="error"/>
+
+    <HBox spacing="10">
+        <Button fx:id="btnGuardar" text="Registrar" onAction="#onGuardar"/>
+        <Button text="Cancelar" onAction="#onCancelar" styleClass="button, boton-secundario"/>
+    </HBox>
+</VBox>
