@@ -204,12 +204,18 @@
     -fx-font-style: italic;
 }
 
-
-.table-row-cell:selected {
-    -fx-background-color: linear-gradient(to right, #9fd4f2, #f4a9c8);
+.table-view .table-row-cell:filled:selected,
+.table-view:focused .table-row-cell:filled:selected,
+.table-view .table-row-cell.fila-recibido:filled:selected,
+.table-view .table-row-cell.fila-listo:filled:selected,
+.table-view .table-row-cell.fila-retirado:filled:selected {
+    -fx-background-color: #4fa8d8, #f8b6d7;   /* borde celeste, fondo rosa intenso */
+    -fx-background-insets: 2 4 2 4, 4 6 4 6;
+    -fx-background-radius: 12, 10;
 }
 
-.table-row-cell:selected .table-cell {
+.table-view .table-row-cell:filled:selected .table-cell,
+.table-view .table-row-cell.fila-retirado:filled:selected .table-cell {
     -fx-text-fill: white;
     -fx-font-weight: bold;
     -fx-font-style: normal;
