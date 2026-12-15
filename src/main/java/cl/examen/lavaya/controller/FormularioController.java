@@ -1,5 +1,10 @@
 package cl.examen.lavaya.controller;
 
+import cl.examen.lavaya.dao.ClienteDAO;
+import cl.examen.lavaya.dao.ClienteMysqlDAO;
+import cl.examen.lavaya.dao.EncargoDAO;
+import cl.examen.lavaya.dao.EncargoMysqlDAO;
+import cl.examen.lavaya.dao.PersistenciaException;
 import cl.examen.lavaya.model.Cliente;
 import cl.examen.lavaya.model.Encargo;
 import cl.examen.lavaya.model.EncargoCalzado;
@@ -32,12 +37,13 @@ public class FormularioController {
     @FXML private Label lblError;
     @FXML private Button btnGuardar;
 
-
     private ObservableList<Encargo> encargos;
     private ObservableList<Cliente> clientes;
     private Encargo enEdicion;
     private String mensaje;
 
+    private final EncargoDAO encargoDAO = new EncargoMysqlDAO();
+    private final ClienteDAO clienteDAO = new ClienteMysqlDAO();
 
     @FXML
     private void initialize() {
@@ -46,7 +52,6 @@ public class FormularioController {
 
         cmbMaterial.setItems(FXCollections.observableArrayList(EncargoCalzado.MATERIALES));
 
-        // Un encargo nuevo siempre parte en Recibido
         cmbEstado.setItems(FXCollections.observableArrayList(Encargo.ESTADOS));
         cmbEstado.setValue(Encargo.RECIBIDO);
         cmbEstado.setDisable(true);
@@ -79,24 +84,29 @@ public class FormularioController {
             Encargo encargo = crearDesdeFormulario(cliente);
             validarCapacidad(encargo);
 
+            if (enEdicion == null && existeCodigo(encargo.getCodigo())) {
+                throw new IllegalArgumentException("Código: ya existe un encargo con el código " + encargo.getCodigo() + ".");
+            }
+
+            if (chkClienteNuevo.isSelected()) {
+                clienteDAO.insertar(cliente);
+                clientes.add(cliente);
+                chkClienteNuevo.setSelected(false);
+                cmbCliente.setValue(cliente);
+            }
+
             if (enEdicion == null) {
-                if (existeCodigo(encargo.getCodigo())) {
-                    throw new IllegalArgumentException("Código: ya existe un encargo con el código " + encargo.getCodigo() + ".");
-                }
+                encargoDAO.insertar(encargo);
                 encargos.add(encargo);
                 mensaje = encargo.getCodigo() + " (" + encargo.getTipo() + ") registrado.";
             } else {
+                encargoDAO.actualizar(encargo);
                 int posicion = encargos.indexOf(enEdicion);
                 encargos.set(posicion, encargo);
                 mensaje = encargo.getCodigo() + " (" + encargo.getTipo() + ") actualizado.";
             }
-
-
-            if (chkClienteNuevo.isSelected()) {
-                clientes.add(cliente);
-            }
             cerrar();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | PersistenciaException e) {
             lblError.setText(e.getMessage());
         }
     }
@@ -106,7 +116,6 @@ public class FormularioController {
         mensaje = null;
         cerrar();
     }
-
 
     private void cargarEncargo(Encargo e) {
         cmbTipo.setValue(e.getTipo());
@@ -172,7 +181,7 @@ public class FormularioController {
     }
 
     private void validarCapacidad(Encargo nuevo) {
-        // Si el encargo queda Retirado, no ocupa capacidad
+
         if (Encargo.RETIRADO.equals(nuevo.getEstado())) {
             return;
         }

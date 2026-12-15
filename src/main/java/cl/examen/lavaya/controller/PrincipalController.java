@@ -1,6 +1,11 @@
 package cl.examen.lavaya.controller;
 
 import cl.examen.lavaya.Main;
+import cl.examen.lavaya.dao.ClienteDAO;
+import cl.examen.lavaya.dao.ClienteMysqlDAO;
+import cl.examen.lavaya.dao.EncargoDAO;
+import cl.examen.lavaya.dao.EncargoMysqlDAO;
+import cl.examen.lavaya.dao.PersistenciaException;
 import cl.examen.lavaya.model.Cliente;
 import cl.examen.lavaya.model.Encargo;
 import javafx.beans.property.SimpleStringProperty;
@@ -39,6 +44,9 @@ public class PrincipalController {
     private final ObservableList<Encargo> encargos = FXCollections.observableArrayList();
     private final ObservableList<Cliente> clientes = FXCollections.observableArrayList();
 
+    private final EncargoDAO encargoDAO = new EncargoMysqlDAO();
+    private final ClienteDAO clienteDAO = new ClienteMysqlDAO();
+
     private FilteredList<Encargo> filtrados;
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
 
@@ -70,6 +78,17 @@ public class PrincipalController {
         });
 
         txtBuscar.textProperty().addListener((obs, anterior, actual) -> aplicarFiltro());
+
+        cargarDatos();
+    }
+
+    private void cargarDatos() {
+        try {
+            clientes.setAll(clienteDAO.obtenerTodos());
+            encargos.setAll(encargoDAO.obtenerTodos());
+        } catch (PersistenciaException e) {
+            lblMensaje.setText(e.getMessage());
+        }
     }
 
     @FXML
@@ -102,8 +121,13 @@ public class PrincipalController {
 
         Optional<ButtonType> respuesta = alerta.showAndWait();
         if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
-            encargos.remove(seleccionado);              // TODO DAO: dao.eliminar(...)
-            lblMensaje.setText(seleccionado.getCodigo() + " eliminado.");
+            try {
+                encargoDAO.eliminar(seleccionado.getCodigo());
+                encargos.remove(seleccionado);
+                lblMensaje.setText(seleccionado.getCodigo() + " eliminado.");
+            } catch (PersistenciaException e) {
+                lblMensaje.setText(e.getMessage());
+            }
         } else {
             lblMensaje.setText("Eliminación cancelada.");
         }
@@ -118,7 +142,7 @@ public class PrincipalController {
             formulario.setDatos(encargos, clientes, aEditar);
 
             Scene escena = new Scene(raiz);
-            escena.getStylesheets().add(Main.class.getResource("css/styles.css").toExternalForm());   // RF7
+            escena.getStylesheets().add(Main.class.getResource("css/styles.css").toExternalForm());
 
             Stage ventana = new Stage();
             ventana.setTitle(aEditar == null ? "Nuevo encargo" : "Editar encargo");
