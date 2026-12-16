@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.ComboBox?>
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="cl.examen.lavaya.controller.PrincipalController"
@@ -20,7 +21,10 @@
     <Label text="LavaYa" styleClass="titulo"/>
     <Label text="Encargos de lavado de ropa y calzado" styleClass="subtitulo"/>
 
-    <TextField fx:id="txtBuscar" promptText="Buscar por código, RUT o nombre del cliente"/>
+    <HBox spacing="10">
+        <TextField fx:id="txtBuscar" promptText="Buscar por código, RUT o nombre del cliente" HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="cmbFiltroTipo" prefWidth="140"/>
+    </HBox>
 
     <HBox spacing="8">
         <Label text="Recibido" styleClass="leyenda, leyenda-recibido"/>

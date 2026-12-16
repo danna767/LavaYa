@@ -6,8 +6,10 @@ import cl.examen.lavaya.dao.ClienteMysqlDAO;
 import cl.examen.lavaya.dao.EncargoDAO;
 import cl.examen.lavaya.dao.EncargoMysqlDAO;
 import cl.examen.lavaya.dao.PersistenciaException;
-import cl.examen.lavaya.model.Cliente;
 import cl.examen.lavaya.model.Encargo;
+import cl.examen.lavaya.model.EncargoRopa;
+import cl.examen.lavaya.model.EncargoCalzado;
+import cl.examen.lavaya.model.Cliente;
 import cl.examen.lavaya.model.Desinfectable;
 import javafx.collections.ListChangeListener;
 import javafx.beans.property.SimpleStringProperty;
@@ -25,6 +27,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ComboBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -42,6 +45,7 @@ public class PrincipalController {
     @FXML private TableColumn<Encargo, String> colEstado;
     @FXML private TableColumn<Encargo, String> colPrecio;
     @FXML private TableColumn<Encargo, String> colDesinfeccion;
+    @FXML private ComboBox<String> cmbFiltroTipo;
     @FXML private Label lblCantidad;
     @FXML private Label lblTotal;
     @FXML private Label lblMensaje;
@@ -54,6 +58,7 @@ public class PrincipalController {
 
     private FilteredList<Encargo> filtrados;
     private static final Locale LOCALE_CL = Locale.forLanguageTag("es-CL");
+    private static final String TODOS = "Todos";
 
     @FXML
     private void initialize() {
@@ -96,6 +101,9 @@ public class PrincipalController {
         });
 
         txtBuscar.textProperty().addListener((obs, anterior, actual) -> aplicarFiltro());
+        cmbFiltroTipo.setItems(FXCollections.observableArrayList(TODOS, EncargoRopa.TIPO, EncargoCalzado.TIPO));
+        cmbFiltroTipo.setValue(TODOS);
+        cmbFiltroTipo.valueProperty().addListener((obs, anterior, actual) -> aplicarFiltro());
         encargos.addListener((ListChangeListener<Encargo>) cambio -> actualizarIndicadores());
         actualizarIndicadores();
         cargarDatos();
@@ -188,12 +196,18 @@ public class PrincipalController {
         }
     }
 
-    private void aplicarFiltro() {
+  private void aplicarFiltro() {
         String texto = txtBuscar.getText() == null ? "" : txtBuscar.getText().trim().toLowerCase();
-        filtrados.setPredicate(e -> texto.isEmpty()
-                || e.getCodigo().toLowerCase().contains(texto)
-                || e.getCliente().getRut().toLowerCase().contains(texto)
-                || e.getCliente().getNombre().toLowerCase().contains(texto));
+        String tipo = cmbFiltroTipo.getValue() == null ? TODOS : cmbFiltroTipo.getValue();
+
+        filtrados.setPredicate(e -> {
+            boolean cumpleTipo = tipo.equals(TODOS) || e.getTipo().equals(tipo);
+            boolean cumpleTexto = texto.isEmpty()
+                    || e.getCodigo().toLowerCase().contains(texto)
+                    || e.getCliente().getRut().toLowerCase().contains(texto)
+                    || e.getCliente().getNombre().toLowerCase().contains(texto);
+            return cumpleTipo && cumpleTexto;
+        });
     }
 
     private void actualizarIndicadores() {
