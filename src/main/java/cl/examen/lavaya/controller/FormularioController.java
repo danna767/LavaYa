@@ -123,6 +123,12 @@ public class FormularioController {
         txtCodigo.setText(e.getCodigo());
         txtCodigo.setDisable(true);
         txtDescripcion.setText(e.getDescripcion());
+        ObservableList<String> permitidos = FXCollections.observableArrayList(e.getEstado());
+        String siguiente = Encargo.siguienteEstado(e.getEstado());
+        if (siguiente != null) {
+            permitidos.add(siguiente);
+        }
+        cmbEstado.setItems(permitidos);
         cmbEstado.setValue(e.getEstado());
         cmbEstado.setDisable(false);
         cmbCliente.setValue(e.getCliente());
@@ -176,7 +182,11 @@ public class FormularioController {
             encargo = new EncargoCalzado(codigo, descripcion, cliente, material, pares);
         }
 
-        encargo.setEstado(cmbEstado.getValue());
+        String estadoElegido = cmbEstado.getValue();
+        if (enEdicion != null) {
+            enEdicion.validarCambioDeEstado(estadoElegido);
+        }
+        encargo.setEstado(estadoElegido);
         return encargo;
     }
 

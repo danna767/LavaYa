@@ -74,6 +74,32 @@ public abstract class Encargo {
         this.cliente = cliente;
     }
 
+    public static String siguienteEstado(String estado) {
+        int posicion = ESTADOS.indexOf(estado);
+        if (posicion == -1 || posicion == ESTADOS.size() - 1) {
+            return null;
+        }
+        return ESTADOS.get(posicion + 1);
+    }
+
+    public boolean estaEnUltimoEstado() {
+        return RETIRADO.equals(estado);
+    }
+
+    public void validarCambioDeEstado(String nuevoEstado) {
+        if (estaEnUltimoEstado()) {
+            throw new IllegalArgumentException("Estado: un encargo Retirado no puede editarse ni eliminarse.");
+        }
+        if (nuevoEstado == null || nuevoEstado.equals(estado)) {
+            return;
+        }
+        String siguiente = siguienteEstado(estado);
+        if (!nuevoEstado.equals(siguiente)) {
+            throw new IllegalArgumentException("Estado: un encargo " + estado
+                    + " solo puede pasar a " + siguiente + ".");
+        }
+    }
+
     public abstract String getTipo();
 
     public abstract double calcularPrecio();
