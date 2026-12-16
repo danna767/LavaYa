@@ -77,7 +77,8 @@ public class PrincipalController {
             Encargo e = c.getValue();
             double costo = 0;
             if (e instanceof Desinfectable desinfectable) {
-                costo = desinfectable.calcularDesinfeccion();
+                int cantidad = Encargo.contarPorCliente(encargos, e.getCliente().getRut());
+                costo = e.aplicarDescuento(desinfectable.calcularDesinfeccion(), cantidad);
             }
             return new SimpleStringProperty(String.format(LOCALE_CL, "$%,.0f", costo));
         });

@@ -117,11 +117,14 @@ public abstract class Encargo {
     }
 
     public double calcularPrecioFinal(int cantidadDelCliente) {
-        double precio = calcularPrecio();
+        return aplicarDescuento(calcularPrecio(), cantidadDelCliente);
+    }
+
+    public double aplicarDescuento(double valor, int cantidadDelCliente) {
         if (cantidadDelCliente >= MINIMO_PARA_DESCUENTO) {
-            precio = precio * (1 - DESCUENTO_POR_CANTIDAD);
+            return valor * (1 - DESCUENTO_POR_CANTIDAD);
         }
-        return precio;
+        return valor;
     }
 
     public abstract String getTipo();
