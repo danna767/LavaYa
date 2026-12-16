@@ -82,6 +82,7 @@ public class FormularioController {
         try {
             Cliente cliente = obtenerCliente();
             Encargo encargo = crearDesdeFormulario(cliente);
+            validarLimiteCliente(encargo);
             validarCapacidad(encargo);
 
             if (enEdicion == null && existeCodigo(encargo.getCodigo())) {
@@ -188,6 +189,23 @@ public class FormularioController {
         }
         encargo.setEstado(estadoElegido);
         return encargo;
+    }
+
+    private void validarLimiteCliente(Encargo nuevo) {
+        int existentes = 0;
+        for (Encargo e : encargos) {
+            if (e == enEdicion) {
+                continue;
+            }
+            if (e.getCliente().getRut().equals(nuevo.getCliente().getRut())) {
+                existentes++;
+            }
+        }
+
+        if (existentes >= Encargo.LIMITE_POR_CLIENTE) {
+            throw new IllegalArgumentException("Límite por cliente: " + nuevo.getCliente().getNombre()
+                    + " ya tiene " + existentes + " encargos (máximo " + Encargo.LIMITE_POR_CLIENTE + ").");
+        }
     }
 
     private void validarCapacidad(Encargo nuevo) {

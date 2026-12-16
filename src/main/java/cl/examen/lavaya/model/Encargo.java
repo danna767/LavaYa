@@ -9,6 +9,8 @@ public abstract class Encargo {
     public static final String RETIRADO = "Retirado";
     public static final List<String> ESTADOS = List.of(RECIBIDO, LISTO, RETIRADO);
 
+    public static final int LIMITE_POR_CLIENTE = 5;
+
     private String codigo;
     private String descripcion;
     private String estado;
