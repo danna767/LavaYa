@@ -8,6 +8,7 @@ import cl.examen.lavaya.dao.EncargoMysqlDAO;
 import cl.examen.lavaya.dao.PersistenciaException;
 import cl.examen.lavaya.model.Cliente;
 import cl.examen.lavaya.model.Encargo;
+import cl.examen.lavaya.model.Desinfectable;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,6 +27,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+
 import java.io.IOException;
 import java.util.Locale;
 import java.util.Optional;
@@ -39,6 +41,8 @@ public class PrincipalController {
     @FXML private TableColumn<Encargo, String> colCliente;
     @FXML private TableColumn<Encargo, String> colEstado;
     @FXML private TableColumn<Encargo, String> colPrecio;
+    @FXML private TableColumn<Encargo, String> colDesinfeccion;
+
     @FXML private Label lblMensaje;
 
     private final ObservableList<Encargo> encargos = FXCollections.observableArrayList();
@@ -58,6 +62,15 @@ public class PrincipalController {
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
         colPrecio.setCellValueFactory(c -> new SimpleStringProperty(
                 String.format(LOCALE_CL, "$%,.0f", c.getValue().calcularPrecio())));
+
+        colDesinfeccion.setCellValueFactory(c -> {
+            Encargo e = c.getValue();
+            double costo = 0;
+            if (e instanceof Desinfectable desinfectable) {
+                costo = desinfectable.calcularDesinfeccion();
+            }
+            return new SimpleStringProperty(String.format(LOCALE_CL, "$%,.0f", costo));
+        });
 
         filtrados = new FilteredList<>(encargos, e -> true);
         tblEncargos.setItems(filtrados);
