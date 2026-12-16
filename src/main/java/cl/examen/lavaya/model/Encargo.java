@@ -1,5 +1,6 @@
 package cl.examen.lavaya.model;
 
+import java.util.Collection;
 import java.util.List;
 
 public abstract class Encargo {
@@ -10,6 +11,9 @@ public abstract class Encargo {
     public static final List<String> ESTADOS = List.of(RECIBIDO, LISTO, RETIRADO);
 
     public static final int LIMITE_POR_CLIENTE = 5;
+
+    public static final int MINIMO_PARA_DESCUENTO = 3;
+    public static final double DESCUENTO_POR_CANTIDAD = 0.10;
 
     private String codigo;
     private String descripcion;
@@ -100,6 +104,24 @@ public abstract class Encargo {
             throw new IllegalArgumentException("Estado: un encargo " + estado
                     + " solo puede pasar a " + siguiente + ".");
         }
+    }
+
+    public static int contarPorCliente(Collection<Encargo> encargos, String rut) {
+        int cantidad = 0;
+        for (Encargo e : encargos) {
+            if (e.getCliente().getRut().equals(rut)) {
+                cantidad++;
+            }
+        }
+        return cantidad;
+    }
+
+    public double calcularPrecioFinal(int cantidadDelCliente) {
+        double precio = calcularPrecio();
+        if (cantidadDelCliente >= MINIMO_PARA_DESCUENTO) {
+            precio = precio * (1 - DESCUENTO_POR_CANTIDAD);
+        }
+        return precio;
     }
 
     public abstract String getTipo();

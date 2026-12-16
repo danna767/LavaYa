@@ -56,8 +56,12 @@ public class PrincipalController {
         colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
         colCliente.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().toString()));
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
-        colPrecio.setCellValueFactory(c -> new SimpleStringProperty(
-                String.format(LOCALE_CL, "$%,.0f", c.getValue().calcularPrecio())));
+        colPrecio.setCellValueFactory(c -> {
+            Encargo encargo = c.getValue();
+            int cantidad = Encargo.contarPorCliente(encargos, encargo.getCliente().getRut());
+            return new SimpleStringProperty(
+                    String.format(LOCALE_CL, "$%,.0f", encargo.calcularPrecioFinal(cantidad)));
+        });
 
         filtrados = new FilteredList<>(encargos, e -> true);
         tblEncargos.setItems(filtrados);
@@ -132,6 +136,7 @@ public class PrincipalController {
             try {
                 encargoDAO.eliminar(seleccionado.getCodigo());
                 encargos.remove(seleccionado);
+                tblEncargos.refresh();
                 lblMensaje.setText(seleccionado.getCodigo() + " eliminado.");
             } catch (PersistenciaException e) {
                 lblMensaje.setText(e.getMessage());
