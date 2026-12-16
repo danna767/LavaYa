@@ -8,6 +8,8 @@ import cl.examen.lavaya.dao.EncargoMysqlDAO;
 import cl.examen.lavaya.dao.PersistenciaException;
 import cl.examen.lavaya.model.Cliente;
 import cl.examen.lavaya.model.Encargo;
+import cl.examen.lavaya.model.Desinfectable;
+import javafx.collections.ListChangeListener;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -39,6 +41,9 @@ public class PrincipalController {
     @FXML private TableColumn<Encargo, String> colCliente;
     @FXML private TableColumn<Encargo, String> colEstado;
     @FXML private TableColumn<Encargo, String> colPrecio;
+    @FXML private TableColumn<Encargo, String> colDesinfeccion;
+    @FXML private Label lblCantidad;
+    @FXML private Label lblTotal;
     @FXML private Label lblMensaje;
 
     private final ObservableList<Encargo> encargos = FXCollections.observableArrayList();
@@ -63,6 +68,15 @@ public class PrincipalController {
                     String.format(LOCALE_CL, "$%,.0f", encargo.calcularPrecioFinal(cantidad)));
         });
 
+        colDesinfeccion.setCellValueFactory(c -> {
+            Encargo e = c.getValue();
+            double costo = 0;
+            if (e instanceof Desinfectable desinfectable) {
+                costo = desinfectable.calcularDesinfeccion();
+            }
+            return new SimpleStringProperty(String.format(LOCALE_CL, "$%,.0f", costo));
+        });
+
         filtrados = new FilteredList<>(encargos, e -> true);
         tblEncargos.setItems(filtrados);
         tblEncargos.setPlaceholder(new Label("No hay encargos registrados."));
@@ -82,7 +96,8 @@ public class PrincipalController {
         });
 
         txtBuscar.textProperty().addListener((obs, anterior, actual) -> aplicarFiltro());
-
+        encargos.addListener((ListChangeListener<Encargo>) cambio -> actualizarIndicadores());
+        actualizarIndicadores();
         cargarDatos();
     }
 
@@ -180,4 +195,15 @@ public class PrincipalController {
                 || e.getCliente().getRut().toLowerCase().contains(texto)
                 || e.getCliente().getNombre().toLowerCase().contains(texto));
     }
+
+    private void actualizarIndicadores() {
+        double total = 0;
+        for (Encargo e : encargos) {
+            int cantidad = Encargo.contarPorCliente(encargos, e.getCliente().getRut());
+            total += e.calcularPrecioFinal(cantidad);
+        }
+        lblCantidad.setText("Encargos registrados: " + encargos.size());
+        lblTotal.setText("Total: " + String.format(LOCALE_CL, "$%,.0f", total));
+    }
+
 }

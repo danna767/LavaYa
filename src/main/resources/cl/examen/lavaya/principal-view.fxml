@@ -28,11 +28,16 @@
         <Label text="Retirado" styleClass="leyenda, leyenda-retirado"/>
     </HBox>
 
+    <HBox spacing="10">
+        <Label fx:id="lblCantidad" styleClass="indicador"/>
+        <Label fx:id="lblTotal" styleClass="indicador"/>
+    </HBox>
+
     <TableView fx:id="tblEncargos" prefHeight="360">
         <columns>
             <TableColumn fx:id="colCodigo" text="Código" prefWidth="100"/>
             <TableColumn fx:id="colTipo" text="Tipo" prefWidth="100"/>
-            <TableColumn fx:id="colCliente" text="Cliente" prefWidth="230"/>
+            <TableColumn fx:id="colCliente" text="Cliente" prefWidth="220"/>
             <TableColumn fx:id="colEstado" text="Estado" prefWidth="110"/>
             <TableColumn fx:id="colPrecio" text="Precio" prefWidth="120"/>
             <TableColumn fx:id="colDesinfeccion" text="Desinfección" prefWidth="110"/>

@@ -10,7 +10,7 @@ public abstract class Encargo {
     public static final String RETIRADO = "Retirado";
     public static final List<String> ESTADOS = List.of(RECIBIDO, LISTO, RETIRADO);
 
-    public static final int LIMITE_POR_CLIENTE = 5;
+    public static final int LIMITE_POR_CLIENTE = 3;
 
     public static final int MINIMO_PARA_DESCUENTO = 3;
     public static final double DESCUENTO_POR_CANTIDAD = 0.10;
