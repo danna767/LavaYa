@@ -6,14 +6,14 @@ import cl.examen.lavaya.dao.ClienteMysqlDAO;
 import cl.examen.lavaya.dao.EncargoDAO;
 import cl.examen.lavaya.dao.EncargoMysqlDAO;
 import cl.examen.lavaya.dao.PersistenciaException;
-import cl.examen.lavaya.model.Encargo;
-import cl.examen.lavaya.model.EncargoRopa;
-import cl.examen.lavaya.model.EncargoCalzado;
 import cl.examen.lavaya.model.Cliente;
 import cl.examen.lavaya.model.Desinfectable;
-import javafx.collections.ListChangeListener;
+import cl.examen.lavaya.model.Encargo;
+import cl.examen.lavaya.model.EncargoCalzado;
+import cl.examen.lavaya.model.EncargoRopa;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
@@ -22,12 +22,12 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.ComboBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -197,7 +197,7 @@ public class PrincipalController {
         }
     }
 
-  private void aplicarFiltro() {
+    private void aplicarFiltro() {
         String texto = txtBuscar.getText() == null ? "" : txtBuscar.getText().trim().toLowerCase();
         String tipo = cmbFiltroTipo.getValue() == null ? TODOS : cmbFiltroTipo.getValue();
 
@@ -220,5 +220,4 @@ public class PrincipalController {
         lblCantidad.setText("Encargos mostrados: " + filtrados.size());
         lblTotal.setText("Total mostrado: " + String.format(LOCALE_CL, "$%,.0f", total));
     }
-
 }
