@@ -75,12 +75,9 @@ public class PrincipalController {
 
         colDesinfeccion.setCellValueFactory(c -> {
             Encargo e = c.getValue();
-            double costo = 0;
-            if (e instanceof Desinfectable desinfectable) {
-                int cantidad = Encargo.contarPorCliente(encargos, e.getCliente().getRut());
-                costo = e.aplicarDescuento(desinfectable.calcularDesinfeccion(), cantidad);
-            }
-            return new SimpleStringProperty(String.format(LOCALE_CL, "$%,.0f", costo));
+            int cantidad = Encargo.contarPorCliente(encargos, e.getCliente().getRut());
+            return new SimpleStringProperty(
+                    String.format(LOCALE_CL, "$%,.0f", calcularDesinfeccionFinal(e, cantidad)));
         });
 
         filtrados = new FilteredList<>(encargos, e -> true);
@@ -211,11 +208,18 @@ public class PrincipalController {
         });
     }
 
+    private double calcularDesinfeccionFinal(Encargo e, int cantidad) {
+        if (e instanceof Desinfectable desinfectable) {
+            return e.aplicarDescuento(desinfectable.calcularDesinfeccion(), cantidad);
+        }
+        return 0;
+    }
+
     private void actualizarIndicadores() {
         double total = 0;
         for (Encargo e : filtrados) {
             int cantidad = Encargo.contarPorCliente(encargos, e.getCliente().getRut());
-            total += e.calcularPrecioFinal(cantidad);
+            total += e.calcularPrecioFinal(cantidad) + calcularDesinfeccionFinal(e, cantidad);
         }
         lblCantidad.setText("Encargos mostrados: " + filtrados.size());
         lblTotal.setText("Total mostrado: " + String.format(LOCALE_CL, "$%,.0f", total));
