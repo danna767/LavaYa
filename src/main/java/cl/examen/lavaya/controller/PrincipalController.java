@@ -105,7 +105,7 @@ public class PrincipalController {
         cmbFiltroTipo.setItems(FXCollections.observableArrayList(TODOS, EncargoRopa.TIPO, EncargoCalzado.TIPO));
         cmbFiltroTipo.setValue(TODOS);
         cmbFiltroTipo.valueProperty().addListener((obs, anterior, actual) -> aplicarFiltro());
-        encargos.addListener((ListChangeListener<Encargo>) cambio -> actualizarIndicadores());
+        filtrados.addListener((ListChangeListener<Encargo>) cambio -> actualizarIndicadores());
         actualizarIndicadores();
         cargarDatos();
     }
@@ -213,12 +213,12 @@ public class PrincipalController {
 
     private void actualizarIndicadores() {
         double total = 0;
-        for (Encargo e : encargos) {
+        for (Encargo e : filtrados) {
             int cantidad = Encargo.contarPorCliente(encargos, e.getCliente().getRut());
             total += e.calcularPrecioFinal(cantidad);
         }
-        lblCantidad.setText("Encargos registrados: " + encargos.size());
-        lblTotal.setText("Total: " + String.format(LOCALE_CL, "$%,.0f", total));
+        lblCantidad.setText("Encargos mostrados: " + filtrados.size());
+        lblTotal.setText("Total mostrado: " + String.format(LOCALE_CL, "$%,.0f", total));
     }
 
 }
